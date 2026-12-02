@@ -1,0 +1,8 @@
+# 預設全部忽略，只收下列個人設定（公開 repo：執行狀態、截圖、安裝產物都不收）
+/*
+!/.gitignore
+!/README.md
+!/HOTKEYS.md
+!/keys.json
+!/settings.json
+!/themes/
