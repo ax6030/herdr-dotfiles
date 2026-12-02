@@ -2,6 +2,7 @@
   "global": {
     "ctrl-q": "k-chrome.last-input",
     "ctrl-f12": "mod.open:k-pick",
+    "ctrl-alt-n": "mod.open:k-note",
     "alt-1": "space.select:1",
     "alt-2": "space.select:2",
     "alt-3": "space.select:3",

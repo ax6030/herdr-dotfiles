@@ -10,6 +10,7 @@
 | `alt-left` | `k-chrome.back` | 回到上一個看過的 session |
 | `alt-right` | `k-chrome.forward` | 前往下一個看過的 session |
 | `ctrl-f12` | `mod.open:k-pick` | 開 k-pick，框出版面位置並複製定位器加截圖，貼給 agent 指位置用 |
+| `ctrl-alt-n` | `mod.open:k-note` | 開關 k-note 桌面便利貼 |
 | `ctrl-shift-t`／`ctrl-shift-k` | `mod.open:picker` | 快速前往：打字過濾 tab／Space／agent 名字，Enter 跳過去 |
 
 ## Space
@@ -90,10 +91,10 @@
 
 | 指令 | 用途 |
 |---|---|
-| `herdr-app do mod.open --name k-note` | 桌面便利貼（置頂筆記，內容存在 `<App home>/data/k-note/note.md`；herdr-essentials README） |
+| `herdr-app do mod.open --name k-note` | 桌面便利貼（置頂筆記，內容存在 `<App home>/data/k-note/note.md`；herdr-essentials README）（熱鍵 `ctrl-alt-n`） |
 | `herdr-app do mod.open --name k-pick` | 開 k-pick（也可按 `ctrl-f12` 或標題列準心） |
 | `herdr-app do mod.open --name k-settings` | 開 k-settings（Keys、Profiles、Mods 三頁） |
 | `herdr-app do layout.switch --name k-main` | 換到 k-main 版面；回原版面用 `--name main` 或 `ctrl-alt-shift-escape`（herdr-essentials README） |
 | k-float | 給 mod 用的 SDK，沒有自己的視窗可叫（herdr-essentials README） |
 
-提示：可以在 Settings → Keys 用「Add shortcut」綁 `mod.open:k-note`（herdr-essentials README）。
+提示：k-note 已綁 `ctrl-alt-n`；要改鍵或幫其他 mod 綁鍵，到 Settings → Keys 用「Add shortcut」。
