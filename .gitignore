@@ -8,3 +8,6 @@
 !/keys.mac.json
 !/settings.json
 !/themes/
+!/layouts/
+/layouts/*
+!/layouts/k-main.json
