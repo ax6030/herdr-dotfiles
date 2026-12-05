@@ -1,8 +1,10 @@
 # 預設全部忽略，只收下列個人設定（公開 repo：執行狀態、截圖、安裝產物都不收）
+# keys.json 不收：它是各機器指向平台檔（keys.windows.json／keys.mac.json）的連結或複本
 /*
 !/.gitignore
 !/README.md
 !/HOTKEYS.md
-!/keys.json
+!/keys.windows.json
+!/keys.mac.json
 !/settings.json
 !/themes/

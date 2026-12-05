@@ -1,6 +1,6 @@
 # Herdr App 熱鍵速查表
 
-本表依本機 keys.json 產生，日期 2026-12-02；改鍵用 Settings → Keys（k-settings），改完要重新產生本表。
+本表為 Windows（keys.windows.json），依該檔產生，日期 2026-12-02；改鍵用 Settings → Keys（k-settings），改完要重新產生本表。
 
 ## k-mod 專屬
 
@@ -98,3 +98,15 @@
 | k-float | 給 mod 用的 SDK，沒有自己的視窗可叫（herdr-essentials README） |
 
 提示：k-note 已綁 `ctrl-alt-n`；要改鍵或幫其他 mod 綁鍵，到 Settings → Keys 用「Add shortcut」。
+
+## macOS
+
+| 熱鍵 | 指令 | 用途 |
+|---|---|---|
+| `ctrl-q` | `k-chrome.last-input` | 回到最後輸入的 session（正在看的 agent 剛開始 working 的那個） |
+| `cmd-shift-s` | `mod.open:k-pick` | 開 k-pick，框出版面位置並複製定位器加截圖，貼給 agent 指位置用 |
+| `cmd-alt-n` | `mod.open:k-note` | 開關 k-note 桌面便利貼 |
+| `ctrl-cmd-left` | `k-chrome.back` | 回到上一個看過的 session |
+| `ctrl-cmd-right` | `k-chrome.forward` | 前往下一個看過的 session |
+
+其餘熱鍵見 keys.mac.json（以 App 的 macOS 預設 cmd-* 為底）。
