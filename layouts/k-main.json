@@ -387,16 +387,6 @@
               }
             },
             {
-              "id": "lens",
-              "type": "block",
-              "size": {
-                "px": 90
-              },
-              "content": {
-                "mod": "k-lens"
-              }
-            },
-            {
               "id": "attach",
               "type": "block",
               "size": {
