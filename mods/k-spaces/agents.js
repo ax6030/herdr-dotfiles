@@ -13,7 +13,7 @@ const KNOWN = "new-menu.agents";
 export const AGENT_NAMED = "k-spaces.agentNamedTerminals";
 const AGENT_NAMED_OLD = "k-spaces.agentNamed"; // tab ids: they change when herdr restarts
 const YOLO_KEY = "k-spaces.yolo";
-// The Claude Code sessions each space started ({ [space id]: [id, newest last] }): its "+" lists only those.
+// The Claude Code sessions each space started ({ [space id]: [id, newest last] }): kept, but "+" now lists all the folder's sessions.
 const SESSIONS = "k-spaces.sessions";
 const KEEP = 50;
 
@@ -92,8 +92,8 @@ export default class AgentMenu extends View {
     this.checking = agent.key; cx.notify();
     cx.spawn(async (cx) => {
       let found = [];
-      // Claude Code: only the sessions this space started (start() keeps them); Codex and agy: the folder's.
-      const ids = kind === "claude" ? (shared(SESSIONS)?.[space.id] ?? []) : undefined;
+      // Every agent lists all the sessions in the space's folder.
+      const ids = undefined;
       try { found = await sessions(exec, { folder: space.folder, machine: this.machine, kind, ids, posix: kind === "claude" ? (await system(this.machine)).posix : true }); } catch {}
       this.checking = null;
       if (!found.length) { this.start(agent); return; }
