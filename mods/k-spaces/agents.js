@@ -31,6 +31,13 @@ export function yoloFlags(agent) {
   return YOLO[String(agent?.key ?? "").toLowerCase()] ?? YOLO[prog] ?? null;
 }
 
+// Where a space is now: its first terminal's live folder, else where it was made.
+// `ps`: panes(), read once by the caller (each read copies every pane).
+export function place(s, ps) {
+  const tabs = new Set((s.tabs ?? []).map((c) => c.id));
+  return ps.find((p) => tabs.has(p.tab) && p.cwd)?.cwd || s.folder;
+}
+
 export default class AgentMenu extends View {
   init(p, cx) {
     this.spaceId = p?.space ?? null;
@@ -55,6 +62,9 @@ export default class AgentMenu extends View {
 
   // `session`: go on with that one (Claude Code's --resume) instead of a new one.
   start(agent, session = null) {
+    // From the list: the folder it was read for, so both agree. Else where the space is now.
+    const space = spaces().find((s) => s.id === this.spaceId);
+    const folder = this.picking ? this.picking.folder : space && place(space, panes());
     const flags = this.yolo ? yoloFlags(agent) : null;
     const kind = kindOf(agent);
     // A new Claude Code session gets its id here, kept under this space so its list shows only its own.
@@ -68,7 +78,7 @@ export default class AgentMenu extends View {
     const tabIds = () => spaces().flatMap(s => s.tabs.map(t => t.id));
     const before = new Set(tabIds());
     // Its own flags first: Codex's "resume <id>" is a subcommand, and flags after it are that subcommand's.
-    run("tab.new", { name: agent.name, space: this.spaceId, argv: [...agent.run, ...(flags ?? []), ...newArgs, ...(session ? resumeArgs(session, kind) : [])] });
+    run("tab.new", { name: agent.name, space: this.spaceId, ...(folder ? { folder } : {}), argv: [...agent.run, ...(flags ?? []), ...newArgs, ...(session ? resumeArgs(session, kind) : [])] });
     // Remember (shared, so the sidebar view sees it too; persisted) that this tab's name came from its agent (kept by its first terminal's address: tab ids change on restart), so the
     // sidebar can show the program once the agent exits, also after a restart. Closed tabs drop out on every write.
     const now = tabIds();
@@ -82,22 +92,23 @@ export default class AgentMenu extends View {
     this.close();
   }
 
-  // An agent whose sessions can be read (Claude Code, Codex, agy; sessions.js): when it had some in this space's folder, list
-  // them with New below; none (or the check fails) → a new one right away, as before.
+  // An agent whose sessions can be read (Claude Code, Codex, agy; sessions.js): when it had some in the folder the space is in
+  // now (place), list them with New below; none (or the check fails) → a new one right away.
   pick(agent, cx) {
     const space = spaces().find((s) => s.id === this.spaceId);
     const kind = kindOf(agent);
-    if (!kind || !space?.folder) { this.start(agent); return; }
+    const folder = space && place(space, panes());
+    if (!kind || !folder) { this.start(agent); return; }
     if (this.checking) return;
     this.checking = agent.key; cx.notify();
     cx.spawn(async (cx) => {
       let found = [];
-      // Every agent lists all the sessions in the space's folder.
+      // Every agent lists all the sessions in that folder.
       const ids = undefined;
-      try { found = await sessions(exec, { folder: space.folder, machine: this.machine, kind, ids, posix: kind === "claude" ? (await system(this.machine)).posix : true }); } catch {}
+      try { found = await sessions(exec, { folder, machine: this.machine, kind, ids, posix: kind === "claude" ? (await system(this.machine)).posix : true }); } catch {}
       this.checking = null;
       if (!found.length) { this.start(agent); return; }
-      this.picking = { agent, sessions: found };
+      this.picking = { agent, folder, sessions: found };
       cx.notify();
     });
   }
@@ -163,7 +174,7 @@ export default class AgentMenu extends View {
         if (agent) this.pick(agent, cx);
       })
       .child(div().px(9).pt(4).pb(4).text_size(11).text_color(t.dim).truncate().child(`New tab in ${space?.name ?? "this space"}${this.machine ? ` · ${this.machine}` : ""}`))
-      .child(this.row(t, "k-agent-terminal", svg("icons/shell.svg").size(14), "Terminal", () => { run("tab.new", { space: this.spaceId }); this.close(); }))
+      .child(this.row(t, "k-agent-terminal", svg("icons/shell.svg").size(14), "Terminal", () => { const at = spaces().find((s) => s.id === this.spaceId), folder = at && place(at, panes()); run("tab.new", { space: this.spaceId, ...(folder ? { folder } : {}) }); this.close(); }))
       // Its record is written on this machine, into the space's folder: not for a space on another machine.
       .when(there("k-chat"), (el) => el.child(this.row(t, "k-agent-chat", svg("mods/k-spaces/bot.svg").size(14).text_color(t.foreground), this.busy ? "Starting chat…" : "Chat", (cx) => this.chat(cx),
         this.error ?? (this.machine ? "this machine only" : "saved in doc/chat"), !this.machine && !this.busy && Boolean(space?.folder))))
