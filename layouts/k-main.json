@@ -156,6 +156,7 @@
     }
   },
   "titlebar": "none",
+  "toast": "k-toast",
   "traffic_lights": [
     12,
     16
