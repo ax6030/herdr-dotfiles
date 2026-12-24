@@ -16,7 +16,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import * as fs from "fs/promises";
-import { theme, layout, shared, props, closeOverlay, exec, appHome, readTextFile, notify, window, checking, openOverlay } from "herdr";
+import { theme, layout, settings, shared, props, closeOverlay, exec, appHome, readTextFile, notify, window, checking, openOverlay } from "herdr";
 
 const sep = () => (window()?.platform === "windows" ? "\\" : "/");
 
@@ -143,33 +143,36 @@ export default class Pick extends View {
       names = (JSON.parse(r.stdout ?? "{}").overlays ?? []).filter((n) => typeof n === "string" && n !== "k-pick");
     } catch { return; }
     const sizes = shared("k-pick.sizes") ?? {};
+    const toast = layout().toast ?? "toast";
     this.overlays = await Promise.all(names.map(async (name) => {
       let spec = null;
       try { spec = JSON.parse((await readTextFile(`${appHome()}${sep()}mods${sep()}${name}${sep()}mod.json`)) ?? "{}").overlay ?? null; } catch {}
-      return { name, spec, size: sizes[name] ?? null };
+      return { name, spec, size: sizes[name] ?? null, isToast: name === toast };
     }));
   }
 
-  // The topmost overlay at a point: { o, rect } (rect null: place unknown, so it may be anywhere).
-  overlayAt(x, y) {
-    const s = this.size;
+  dialogOpen() { return this.overlays.some((o) => !o.isToast && (o.spec?.kind ?? "dialog") === "dialog"); }
+
+  // Events, mouse_position() and on_size_change use window px. Convert at hit
+  // time so a zoom change also updates the preview for a stationary pointer.
+  locate(position) {
+    const zoom = settings().zoom || 1;
+    const x = position.x / zoom, y = position.y / zoom;
+    const w = (this.size?.width ?? 0) / zoom, h = (this.size?.height ?? 0) / zoom;
+    const r = this.size ? hit(rects(layout(), 0, 0, w, h), x, y) : null;
     for (const o of [...this.overlays].reverse()) {
-      const rect = s ? overlayRect(o, s.width, s.height) : null;
-      if (!rect || (x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h)) return { o, rect };
+      const rect = this.size ? overlayRect(o, w, h) : null;
+      if (!rect && o.isToast) continue;
+      if (!rect || (x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h)) {
+        return { x, y, r, ov: { o, rect } };
+      }
     }
-    return null;
-  }
-  dialogOpen() { return this.overlays.some((o) => (o.spec?.kind ?? "dialog") === "dialog"); }
-
-  blocks() {
-    const s = this.size;
-    return s ? rects(layout(), 0, 0, s.width, s.height) : [];
+    return { x, y, r, ov: null };
   }
 
-  pick(x, y, cx) {
+  pick(position, cx) {
     if (this.picked) return;
-    const r = hit(this.blocks(), x, y);
-    const ov = this.overlayAt(x, y);
+    const { x, y, r, ov } = this.locate(position);
     if (!r && !ov) return;
     this.picked = { r, ov, x, y };
     cx.notify();
@@ -222,8 +225,7 @@ export default class Pick extends View {
 
   render(_cx) {
     const t = theme();
-    const list = this.blocks();
-    const at = this.picked ?? (this.pointer && { x: this.pointer.x, y: this.pointer.y, r: hit(list, this.pointer.x, this.pointer.y), ov: this.overlayAt(this.pointer.x, this.pointer.y) });
+    const at = this.picked ?? (this.pointer && this.locate(this.pointer));
     // Over an overlay: outline it (when its place is known), labelled with its mod.
     const ov = at?.ov;
     const r = ov ? (ov.rect ? { ...ov.rect, id: ov.o.name, overlay: true } : null) : at?.r;
@@ -234,13 +236,13 @@ export default class Pick extends View {
       .track_focus(this.handle)
       .on_size_change((size, cx) => { this.size = size; cx.notify(); })
       .on_mouse_move((e, cx) => { if (!this.picked) { this.pointer = e.position; cx.notify(); } })
-      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pick(e.position.x, e.position.y, cx); })
+      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pick(e.position, cx); })
       .on_key_down((e, cx) => {
         if (e.key === "escape") { cx.stop_propagation(); this.leave(); return; }
         // Space / Enter: pick at the pointer (the way to pick in a dialog, which a click would close).
         if (e.key === "space" || e.key === "enter") {
           const p = mouseAt() ?? this.pointer;
-          if (p) { cx.stop_propagation(); this.pick(p.x, p.y, cx); }
+          if (p) { cx.stop_propagation(); this.pick(p, cx); }
         }
       })
       .when(Boolean(r), (el) => el.child(div().absolute().left(r.x).top(r.y).w(r.w).h(r.h).border_2().border_color(accent).bg(`${accent}22`)))
