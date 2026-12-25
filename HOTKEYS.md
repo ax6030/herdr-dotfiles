@@ -104,7 +104,8 @@
 | 熱鍵 | 指令 | 用途 |
 |---|---|---|
 | `ctrl-q` | `k-chrome.last-input` | 回到最後輸入的 session（正在看的 agent 剛開始 working 的那個） |
-| `cmd-shift-s` | `mod.open:k-pick` | 開 k-pick，框出版面位置並複製定位器加截圖，貼給 agent 指位置用 |
+| `ctrl-f12` | `mod.open:k-pick` | 開 k-pick，框出版面位置並複製定位器加截圖，貼給 agent 指位置用。F 鍵是媒體鍵時按 `fn-ctrl-f12` |
+| `cmd-shift-s` | `mod.open:k-pick` | 同上，備用鍵 |
 | `cmd-alt-n` | `mod.open:k-note` | 開關 k-note 桌面便利貼 |
 | `ctrl-cmd-left` | `k-chrome.back` | 回到上一個看過的 session |
 | `ctrl-cmd-right` | `k-chrome.forward` | 前往下一個看過的 session |
